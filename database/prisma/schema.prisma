@@ -1,0 +1,88 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["core", "raw"]
+}
+
+model SyncState {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@map("sync_state")
+  @@schema("core")
+}
+
+model RawClickupList {
+  listId    String   @id @map("list_id")
+  payload   Json
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+
+  @@map("clickup_lists")
+  @@schema("raw")
+}
+
+model RawClickupTask {
+  taskId    String   @id @map("task_id")
+  payload   Json
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+
+  @@map("clickup_tasks")
+  @@schema("raw")
+}
+
+model Task {
+  id                String    @id
+  name              String
+  status            String
+  statusType        String?   @map("status_type")
+  priority          String?
+  createdDate       DateTime? @map("created_date")
+  startDate         DateTime? @map("start_date")
+  dueDate           DateTime? @map("due_date")
+  completedDate     DateTime? @map("completed_date")
+  timeEstimate      BigInt?   @map("time_estimate")
+  totalTimeInStatus BigInt?   @map("total_time_in_status")
+  parentId          String?   @map("parent_id")
+  listId            String    @map("list_id")
+  listName          String    @map("list_name")
+  folderName        String?   @map("folder_name")
+  workType          String?   @map("work_type")
+  businessName      String?   @map("business_name")
+  departmentName    String?   @map("department_name")
+  projectCode       String?   @map("project_code")
+  projectName       String?   @map("project_name")
+  customerName      String?   @map("customer_name")
+  phase             String?
+  workstream        String?
+  assignees         Json
+  updatedAt         DateTime  @default(now()) @map("updated_at")
+
+  @@index([status])
+  @@index([workType])
+  @@index([businessName])
+  @@index([createdDate])
+  @@map("tasks")
+  @@schema("core")
+}
+
+model Holiday {
+  id           BigInt   @id @default(autoincrement())
+  holidayDate  DateTime @map("holiday_date") @db.Date
+  holidayType  String   @map("holiday_type")
+  scope        String
+  assigneeName String?  @map("assignee_name")
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([holidayDate])
+  @@index([scope])
+  @@index([assigneeName])
+  @@map("holidays")
+  @@schema("core")
+}
